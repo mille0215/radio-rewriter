@@ -1,0 +1,29 @@
+# TKYA001 伝送設定（推定サンプル・値はすべてダミー）
+# 本番値メモ: OAM 10.10.1.10 / UP 10.20.1.10  ← コメント内は書き換え対象外
+lt all
+
+crn Transport=1,Router=OAM
+userLabel OAM
+end
+
+crn Transport=1,Router=OAM,InterfaceIPv4=1
+encapsulation Transport=1,EthernetPort=1,VlanPort=OAM
+end
+
+crn Transport=1,Router=OAM,InterfaceIPv4=1,AddressIPv4=1
+address 10.10.1.10/27
+end
+
+cr Transport=1,Router=OAM,RouteTableIPv4Static=1,Dst=default dst=0.0.0.0/0
+cr Transport=1,Router=OAM,RouteTableIPv4Static=1,Dst=default,NextHop=1 address=10.10.1.1
+
+crn Transport=1,Router=LTEUP,InterfaceIPv4=1,AddressIPv4=1
+address 10.20.1.10/28   # S1/X2用
+end
+
+set Transport=1,Router=LTEUP,RouteTableIPv4Static=1,Dst=default,NextHop=1 address 10.20.1.1
+
+crn SystemFunctions=1,SysM=1,TimeM=1,Ntp=1,NtpServer=1
+serverAddress 10.250.0.1
+administrativeState 1
+end

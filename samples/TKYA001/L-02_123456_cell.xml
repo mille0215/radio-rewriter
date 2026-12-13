@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hello xmlns="urn:ietf:params:xml:ns:netconf:base:1.0">
+  <capabilities>
+    <capability>urn:ietf:params:netconf:base:1.0</capability>
+  </capabilities>
+</hello>
+]]>]]>
+<?xml version="1.0" encoding="UTF-8"?>
+<rpc message-id="1" xmlns="urn:ietf:params:xml:ns:netconf:base:1.0">
+  <edit-config>
+    <target><running/></target>
+    <config xmlns:xc="urn:ietf:params:xml:ns:netconf:base:1.0">
+      <ManagedElement xmlns="urn:com:ericsson:ecim:ComTop">
+        <managedElementId>1</managedElementId>
+        <ENodeBFunction xmlns="urn:com:ericsson:ecim:Lrat">
+          <eNodeBFunctionId>1</eNodeBFunctionId>
+          <!-- 本番: eNBId 123456 / TAC 4660（コメント内は対象外） -->
+          <eNBId>123456</eNBId>
+          <EUtranCellFDD xc:operation="merge">
+            <eUtranCellFDDId>TKYA001_1</eUtranCellFDDId>
+            <tac>4660</tac>
+            <qRxLevMin>-124</qRxLevMin>
+          </EUtranCellFDD>
+          <EUtranCellFDD xc:operation="merge">
+            <eUtranCellFDDId>TKYA001_2</eUtranCellFDDId>
+            <tac>4661</tac>
+          </EUtranCellFDD>
+        </ENodeBFunction>
+      </ManagedElement>
+    </config>
+  </edit-config>
+</rpc>
+]]>]]>
+<?xml version="1.0" encoding="UTF-8"?>
+<rpc message-id="2" xmlns="urn:ietf:params:xml:ns:netconf:base:1.0">
+  <close-session/>
+</rpc>
+]]>]]>

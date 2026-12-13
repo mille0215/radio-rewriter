@@ -1,0 +1,29 @@
+# gNodeB基本設定（推定サンプル）
+crn GNBDUFunction=1
+gNBId 765432
+gNBIdLength 22
+gNBDUId 1
+end
+
+crn GNBCUCPFunction=1
+gNBId 765432
+gNBIdLength 22
+pLMNId mcc=440,mnc=10
+end
+
+crne GNBDUFunction=1,NRCellDU=TKYN001_1
+cellLocalId 1
+nRTAC 4660
+nRPCI 100
+pLMNIdList
+mcc 440
+mnc 10
+end
+
+# EN-DC: セット内のLTE局（TKYA001）への参照
+crn GNBCUCPFunction=1,EUtraNetwork=1,ExternalENodeBFunction=440010-123456
+eNodeBId 123456
+pLMNId mcc=440,mnc=10
+end
+cr GNBCUCPFunction=1,EUtraNetwork=1,ExternalENodeBFunction=440010-123456,TermPointToENodeB=1 ipv4Address=10.20.1.10
+set GNBCUCPFunction=1,EUtraNetwork=1,ExternalENodeBFunction=440010-123456,TermPointToENodeB=1 administrativeState 1   # 有効化

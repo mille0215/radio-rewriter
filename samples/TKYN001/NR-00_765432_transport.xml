@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hello xmlns="urn:ietf:params:xml:ns:netconf:base:1.0">
+  <capabilities>
+    <capability>urn:ietf:params:netconf:base:1.0</capability>
+  </capabilities>
+</hello>
+]]>]]>
+<?xml version="1.0" encoding="UTF-8"?>
+<rpc message-id="1" xmlns="urn:ietf:params:xml:ns:netconf:base:1.0">
+  <edit-config>
+    <target><running/></target>
+    <config xmlns:xc="urn:ietf:params:xml:ns:netconf:base:1.0">
+      <ManagedElement xmlns="urn:com:ericsson:ecim:ComTop">
+        <managedElementId>1</managedElementId>
+        <Transport>
+          <transportId>1</transportId>
+          <!-- OAM用ルーター（旧: 10.10.2.9） -->
+          <Router xmlns="urn:com:ericsson:ecim:RtnL3Router">
+            <routerId>OAM</routerId>
+            <InterfaceIPv4 xmlns="urn:com:ericsson:ecim:RtnL3InterfaceIPv4">
+              <interfaceIPv4Id>1</interfaceIPv4Id>
+              <AddressIPv4>
+                <addressIPv4Id>1</addressIPv4Id>
+                <address>10.10.2.10/27</address>
+              </AddressIPv4>
+            </InterfaceIPv4>
+            <RouteTableIPv4Static xmlns="urn:com:ericsson:ecim:RtnRoutesStaticRouteIPv4">
+              <routeTableIPv4StaticId>1</routeTableIPv4StaticId>
+              <Dst>
+                <dstId>default</dstId>
+                <dst>0.0.0.0/0</dst>
+                <NextHop>
+                  <nextHopId>1</nextHopId>
+                  <address>10.10.2.1</address>
+                </NextHop>
+              </Dst>
+            </RouteTableIPv4Static>
+          </Router>
+          <Router xmlns="urn:com:ericsson:ecim:RtnL3Router">
+            <routerId>NRUP</routerId>
+            <InterfaceIPv4 xmlns="urn:com:ericsson:ecim:RtnL3InterfaceIPv4">
+              <interfaceIPv4Id>1</interfaceIPv4Id>
+              <AddressIPv4>
+                <addressIPv4Id>1</addressIPv4Id>
+                <address>10.20.2.10/28</address>
+              </AddressIPv4>
+            </InterfaceIPv4>
+            <RouteTableIPv4Static xmlns="urn:com:ericsson:ecim:RtnRoutesStaticRouteIPv4">
+              <routeTableIPv4StaticId>1</routeTableIPv4StaticId>
+              <Dst>
+                <dstId>default</dstId>
+                <dst>0.0.0.0/0</dst>
+                <NextHop>
+                  <nextHopId>1</nextHopId>
+                  <address>10.20.2.1</address>
+                </NextHop>
+              </Dst>
+            </RouteTableIPv4Static>
+          </Router>
+        </Transport>
+      </ManagedElement>
+    </config>
+  </edit-config>
+</rpc>
+]]>]]>
+<?xml version="1.0" encoding="UTF-8"?>
+<rpc message-id="2" xmlns="urn:ietf:params:xml:ns:netconf:base:1.0">
+  <close-session/>
+</rpc>
+]]>]]>

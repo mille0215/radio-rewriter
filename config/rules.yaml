@@ -1,0 +1,144 @@
+# 抽出ルール（推定サンプルに合わせた初版）
+#
+# keys.<キー名>
+#   label         : GUIに出す名前
+#   node_type     : このキーを「自局の値」として持つ局の種別（lte / nr / any）
+#   check         : 形式チェック（int / ipv4）。不合格なら置換せず警告
+#   literal_check : true なら残存検査で値そのものを全文検索する（ID・IPなど長い値向け）
+#   filename      : true ならファイル名中の同じ値も書き換える（接頭辞 L-00_ / NR-00_ は除く）
+#   node_id       : true なら自局IDとして扱う（1フォルダに複数局があるときの振り分けと、ファイル名との突き合わせ）
+#   own           : 自局の値の位置。検証環境の局定義の値に置き換える
+#   ref           : 他局の値への参照。セット内の局の値なら同じ値に置き換え、セット外なら触らない
+#
+# 位置の書き方（moshell。大文字・小文字は区別しない）
+#   - {block, pattern}    : crn/crne ブロック。block はMO指定に照合、pattern はブロック本文に照合
+#   - {cmd, mo, pattern}  : set/cr/cre などの1行コマンド。pattern はMO指定より後ろに照合
+#   - {mo_name}           : コマンド行のMO指定そのものに照合（MO名に埋め込まれたIDなど）
+# 位置の書き方（XML）
+#   - {xpath, value}      : value は要素テキストから値部分を取り出す正規表現（省略時はテキスト全体）
+# いずれも値の部分を (?P<v>...) で囲む
+
+keys:
+  enb_id:
+    label: eNodeB ID
+    node_type: lte
+    check: int
+    literal_check: true
+    filename: true
+    node_id: true
+    own:
+      xml:
+        - xpath: './/{*}ENodeBFunction/{*}eNBId'
+      mos:
+        - block: '(^|,)ENodeBFunction=[^,]+$'
+          pattern: '\beNBId\s+(?P<v>\d+)'
+    ref:
+      mos:
+        - block: '(^|,)ExternalENodeBFunction=[^,]+$'
+          pattern: '\be(NB|NodeB)Id\s+(?P<v>\d+)'
+        - mo_name: 'ExternalENodeBFunction=\d+-(?P<v>\d+)'
+
+  gnb_id:
+    label: gNodeB ID
+    node_type: nr
+    check: int
+    literal_check: true
+    filename: true
+    node_id: true
+    own:
+      mos:
+        - block: '(^|,)(GNBDUFunction|GNBCUCPFunction)=[^,]+$'
+          pattern: '\bgNBId\s+(?P<v>\d+)'
+    ref:
+      mos:
+        - block: '(^|,)ExternalGNodeBFunction=[^,]+$'
+          pattern: '\bgNodeBId\s+(?P<v>\d+)'
+        - mo_name: 'ExternalGNodeBFunction=\d+-(?P<v>\d+)'
+
+  lte_tac:
+    label: TAC (LTE)
+    node_type: lte
+    check: int
+    own:
+      xml:
+        - xpath: './/{*}EUtranCellFDD/{*}tac'
+      mos:
+        # ExternalEUtranCellFDD（隣接セル）は "(^|,)" で除外される
+        - block: '(^|,)EUtranCell(FDD|TDD)=[^,]+$'
+          pattern: '\btac\s+(?P<v>\d+)'
+        - cmd: 'set'
+          mo: '(^|,)EUtranCell(FDD|TDD)=[^,]+$'
+          pattern: '\btac\s+(?P<v>\d+)'
+
+  nr_tac:
+    label: TAC (NR)
+    node_type: nr
+    check: int
+    own:
+      mos:
+        - block: '(^|,)NRCellDU=[^,]+$'
+          pattern: '\bnRTAC\s+(?P<v>\d+)'
+
+  oam_ip:
+    label: OAM IP
+    node_type: any
+    check: ipv4
+    literal_check: true
+    own:
+      xml:
+        - xpath: ".//{*}Router[{*}routerId='OAM']/{*}InterfaceIPv4/{*}AddressIPv4/{*}address"
+          value: '(?P<v>\d+\.\d+\.\d+\.\d+)'
+      mos:
+        - block: 'Router=OAM,InterfaceIPv4=[^,]+,AddressIPv4=[^,]+$'
+          pattern: '\baddress\s+(?P<v>\d+\.\d+\.\d+\.\d+)'
+
+  oam_gw:
+    label: OAM GW
+    node_type: any
+    check: ipv4
+    literal_check: true
+    own:
+      xml:
+        - xpath: ".//{*}Router[{*}routerId='OAM']/{*}RouteTableIPv4Static/{*}Dst/{*}NextHop/{*}address"
+      mos:
+        - cmd: 'set|cre?'
+          mo: 'Router=OAM,RouteTableIPv4Static=[^,]+,Dst=[^,]+,NextHop=[^,]+$'
+          pattern: '\baddress\s*[=\s]\s*(?P<v>\d+\.\d+\.\d+\.\d+)'
+
+  up_ip:
+    label: UP IP (S1/X2)
+    node_type: any
+    check: ipv4
+    literal_check: true
+    own:
+      xml:
+        - xpath: ".//{*}Router[{*}routerId='NRUP']/{*}InterfaceIPv4/{*}AddressIPv4/{*}address"
+          value: '(?P<v>\d+\.\d+\.\d+\.\d+)'
+      mos:
+        - block: 'Router=(LTEUP|NRUP),InterfaceIPv4=[^,]+,AddressIPv4=[^,]+$'
+          pattern: '\baddress\s+(?P<v>\d+\.\d+\.\d+\.\d+)'
+    ref:
+      mos:
+        - block: '(TermPointToENB|TermPointToGNB|TermPointToENodeB)=[^,]+$'
+          pattern: '\bipv?4?Address\s+(?P<v>\d+\.\d+\.\d+\.\d+)'
+        - cmd: 'set|cre?'
+          mo: '(TermPointToENB|TermPointToGNB|TermPointToENodeB)=[^,]+$'
+          pattern: '\bipv?4?Address\s*[=\s]\s*(?P<v>\d+\.\d+\.\d+\.\d+)'
+
+  up_gw:
+    label: UP GW
+    node_type: any
+    check: ipv4
+    literal_check: true
+    own:
+      xml:
+        - xpath: ".//{*}Router[{*}routerId='NRUP']/{*}RouteTableIPv4Static/{*}Dst/{*}NextHop/{*}address"
+      mos:
+        - cmd: 'set|cre?'
+          mo: 'Router=(LTEUP|NRUP),RouteTableIPv4Static=[^,]+,Dst=[^,]+,NextHop=[^,]+$'
+          pattern: '\baddress\s*[=\s]\s*(?P<v>\d+\.\d+\.\d+\.\d+)'
+
+# どのルールにも一致しなかったIPの検出（未分類）
+detect:
+  prod_ranges: ["10.0.0.0/8"]
+  ignore_values: []

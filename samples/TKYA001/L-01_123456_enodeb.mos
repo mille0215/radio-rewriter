@@ -1,0 +1,40 @@
+# eNodeB基本設定（推定サンプル）
+crne ManagedElement=1,ENodeBFunction=1
+eNBId 123456
+eNodeBPlmnId
+mcc 440
+mnc 10
+mncLength 2
+userLabel TKYA001
+end
+
+set ENodeBFunction=1 upIpAddressRef Transport=1,Router=LTEUP,InterfaceIPv4=1,AddressIPv4=1
+
+crn ENodeBFunction=1,EUtranCellFDD=TKYA001_1
+cellId 1
+tac 4660
+physicalLayerCellIdGroup 10
+eUtranCellPlmnId mcc=440,mnc=10,mncLength=2
+end
+
+crne ENodeBFunction=1,EUtranCellFDD=TKYA001_2
+cellId 2
+tac 4661
+eUtranCellPlmnId
+mcc 440
+mnc 10
+mncLength 2
+end
+
+# 隣接局（セット外）: 書き換えずに残る想定
+crn ENodeBFunction=1,EUtraNetwork=1,ExternalENodeBFunction=440010-123999
+eNBId 123999
+eNodeBPlmnId mcc=440,mnc=10,mncLength=2
+end
+crn ENodeBFunction=1,EUtraNetwork=1,ExternalENodeBFunction=440010-123999,TermPointToENB=1
+ipAddress 10.20.9.10
+end
+crn ENodeBFunction=1,EUtraNetwork=1,ExternalENodeBFunction=440010-123999,ExternalEUtranCellFDD=440010-123999-1
+localCellId 1
+tac 4660
+end

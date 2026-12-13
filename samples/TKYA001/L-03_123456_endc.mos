@@ -1,0 +1,10 @@
+# EN-DC: セット内のNR局（TKYN001）への参照（推定サンプル）
+crn ENodeBFunction=1,GUtraNetwork=1,ExternalGNodeBFunction=440010-765432
+gNodeBId 765432
+gNodeBIdLength 22
+gNodeBPlmnId mcc=440,mnc=10,mncLength=2
+end
+crn ENodeBFunction=1,GUtraNetwork=1,ExternalGNodeBFunction=440010-765432,TermPointToGNB=1
+ipv4Address 10.20.2.10
+end
+set ENodeBFunction=1,GUtraNetwork=1,ExternalGNodeBFunction=440010-765432,TermPointToGNB=1 administrativeState 1   # 有効化
